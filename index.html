@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consuater Escriturar | Plano comercial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f7f5;--paper:#fff;--ink:#13261e;--ink2:#3b4f45;--mut:#6c7d74;--line:#dce4de;--soft:#eef3ef;
+  --brand:#0a6b45;--brand-d:#0b3a29;--brand-l:#e7f1ec;--gold:#b98a24;--gold-l:#f7f0df;
+  --rec:#a4532c;--bxs:#0a6b45;--vjq:#356b93;--ig:#9e3a6d;--wa:#2b8a57;--sind:#0b5d3f;--ind:#a8781c;--ges:#56645d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#17211d;font-family:Inter,system-ui,"Segoe UI",sans-serif;color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;text-align:left}
+input{font:inherit;color:inherit}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;flex:none;overflow:hidden;background:var(--bg);transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--bg);padding:42px 64px 64px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
+.slide.active{opacity:1;visibility:visible;transition:opacity .3s ease}
+
+/* cabeçalho e rodapé */
+.sh{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--mut);margin-bottom:12px}
+.sh i{width:3px;height:14px;border-radius:2px;background:var(--c,var(--brand))}
+.sh b{font-weight:600;color:var(--ink2)}
+h2{font-size:29px;line-height:1.22;font-weight:700;letter-spacing:-.01em;max-width:1100px}
+.lead{font-size:15px;line-height:1.55;color:var(--ink2);margin-top:8px;max-width:940px}
+.sf{position:absolute;left:64px;right:64px;bottom:20px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px}
+.sf .pg{font-variant-numeric:tabular-nums}
+.note{margin-top:16px;font-size:13.5px;color:var(--ink2);background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:6px;padding:11px 14px;line-height:1.5}
+.note b{color:var(--ink);font-weight:600}
+
+/* blocos */
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.num{display:block;font-size:12px;font-weight:700;color:var(--brand);letter-spacing:.03em;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.card h4{font-size:15px;font-weight:600;line-height:1.3;margin-bottom:5px}
+.card p{font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.lbl{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+ul.ls{list-style:none;display:flex;flex-direction:column;gap:7px}
+ul.ls li{position:relative;padding-left:16px;font-size:14px;line-height:1.45;color:var(--ink2)}
+ul.ls li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:1px;background:var(--c,var(--brand))}
+.btn{display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;color:var(--brand);border:1px solid #bcd2c5;border-radius:6px;padding:6px 11px;background:#fff;transition:background .2s}
+.btn:hover{background:var(--brand-l)}
+
+/* abas */
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--line)}
+.tabs button{padding:10px 0;font-size:14px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--ink);border-color:var(--brand)}
+.pane{display:none}
+.pane.on{display:grid;animation:fade .3s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* capa */
+.cover{background:var(--brand-d);color:#fff;padding:52px 64px 48px;justify-content:space-between}
+.cover .photo{position:absolute;right:0;top:0;bottom:0;width:56%;background:url('img/capa-equipe.webp') 20% 62%/120% auto no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 38%);mask-image:linear-gradient(90deg,transparent 0%,#000 38%)}
+.cover .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,58,41,.35) 0%,rgba(11,58,41,.08) 60%,rgba(11,58,41,0) 100%)}
+.cover .logo{position:relative;height:60px;align-self:flex-start}
+.cover .tt{position:relative;max-width:640px}
+.cover .eb{font-size:13px;font-weight:500;color:#b9cdc1;letter-spacing:.02em}
+.cover h1{font-size:64px;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin-top:10px}
+.cover .sub{font-size:19px;line-height:1.5;color:#d3e1d8;margin-top:16px;max-width:560px}
+.cover .bot{position:relative}
+.cover .toc{display:grid;grid-template-columns:repeat(3,200px);column-gap:18px;max-width:640px}
+.cover .toc button{padding:10px 0;border-top:1px solid rgba(255,255,255,.18);font-size:14px;color:#e3ece6;display:flex;gap:10px;transition:color .2s}
+.cover .toc button span{color:#d6b45e;font-weight:600;font-size:12px;padding-top:2px;font-variant-numeric:tabular-nums}
+.cover .toc button:hover{color:#fff}
+.cover .meta{font-size:12.5px;color:#9fb8aa;margin-top:20px}
+
+/* visão geral */
+.chan{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:24px}
+.cc{position:relative;background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:8px;padding:18px 18px 16px;display:flex;flex-direction:column}
+.cc:not(:last-child)::after{content:"";position:absolute;right:-21px;top:30px;width:10px;height:10px;border-top:2px solid #9fb0a7;border-right:2px solid #9fb0a7;transform:rotate(45deg)}
+.cc .num{color:var(--c)}
+.cc h3{font-size:19px;font-weight:700;margin-bottom:4px}
+.cc .fn{font-size:13.5px;color:var(--ink2);line-height:1.4;min-height:38px}
+.cc ul{margin:14px 0 16px;padding-top:14px;border-top:1px solid var(--soft)}
+.cc ul.ls li{font-size:13.5px}
+.cc .kpi{margin-top:auto;background:var(--soft);border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.4}
+.cc .kpi small{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
+
+/* perfil instagram */
+.perfil{display:grid;grid-template-columns:420px 1fr;gap:40px;margin-top:20px}
+.ig{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:14px;flex-direction:column;gap:12px}
+.ig.pane.on{display:flex}
+.ig .top{display:flex;align-items:center;gap:18px}
+.ig .av{width:76px;height:76px;border-radius:50%;border:1px solid var(--line);background:#0b3a29 url('https://www.consuaterescriturar.com.br/img/logo-consuater-nova.png') center/80% no-repeat;flex:none}
+.ig .st{display:flex;gap:22px;font-size:13px;color:var(--mut)}
+.ig .st b{display:block;font-size:16px;color:var(--ink);font-weight:700}
+.ig .nm{font-size:14px;font-weight:700}
+.ig .bio{font-size:13.5px;line-height:1.5;white-space:pre-line;margin-top:-6px;min-height:81px}
+.ig .lk{font-size:13.5px;color:#1b4f8f;font-weight:600;margin-top:-8px}
+.ig .bt{display:flex;gap:8px}
+.ig .bt span{flex:1;text-align:center;background:var(--soft);border-radius:6px;padding:7px;font-size:12.5px;font-weight:600}
+.ig .hl{display:flex;gap:8px}
+.ig .hl div{width:56px;text-align:center;font-size:10.5px;color:var(--mut);line-height:1.25}
+.ig .hl i{display:grid;place-items:center;width:50px;height:50px;margin:0 auto 5px;border-radius:50%;border:1px solid #cfd9d3;background:var(--soft);font-style:normal;font-size:14px;font-weight:700;color:var(--mut)}
+.ig.prop .hl i{background:var(--brand-l);border-color:#9cc3ad;color:var(--brand)}
+.recs{display:flex;flex-direction:column;gap:12px}
+.rec{display:grid;grid-template-columns:30px 1fr;column-gap:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.rec .num{grid-column:1;grid-row:1 / span 3;margin:2px 0 0;font-size:13px;color:var(--ig)}
+.rec > *:not(.num){grid-column:2}
+.rec h4{font-size:15px;font-weight:600}
+.rec p{font-size:13.5px;color:var(--ink2);line-height:1.5;margin-top:3px}
+.rec .act{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:12px;color:var(--mut)}
+
+/* publicações */
+.pub{grid-template-columns:1fr 330px;gap:48px;margin-top:22px}
+.pub .lbl{margin-top:18px}
+.pub .lbl:first-child{margin-top:0}
+.pub p.tx{font-size:14.5px;line-height:1.55;color:var(--ink2);max-width:620px}
+.pub ul.ls{--c:var(--ig)}
+.cta{font-size:14px;line-height:1.5;background:var(--gold-l);border:1px solid #ead9ae;border-radius:6px;padding:10px 13px;max-width:620px}
+.post{width:330px;height:330px;border-radius:8px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:var(--brand)}
+.post img{height:34px;align-self:flex-start}
+.post .tg{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.post .tl{font-size:25px;font-weight:700;line-height:1.2;margin-top:8px}
+.post .sb{font-size:13.5px;line-height:1.45;opacity:.85;margin-top:12px}
+.post.dk{background:var(--brand-d)}
+.post.dk .tg{color:#e2c477;opacity:1}
+.post.lt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.post.lt img{background:#0b3a29;border-radius:4px;padding:4px 7px}
+.post.lt .tg{color:var(--brand);opacity:1}
+.post.gd{background:#8f6a17}
+.pcap{font-size:12.5px;line-height:1.5;color:var(--ink2);margin-top:10px;width:330px}
+.pcap b{color:var(--ink)}
+
+/* funil whatsapp */
+.stages{display:grid;grid-template-columns:repeat(5,1fr);margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.stages button{padding:14px 16px;border-right:1px solid var(--line);transition:background .2s}
+.stages button:last-child{border-right:0}
+.stages button .num{margin-bottom:4px;color:var(--mut)}
+.stages button b{display:block;font-size:14.5px;font-weight:600}
+.stages button small{display:block;font-size:12px;color:var(--mut);margin-top:3px;line-height:1.35}
+.stages button.on{background:var(--brand-l);box-shadow:inset 0 -3px 0 var(--wa)}
+.stages button.on .num{color:var(--wa)}
+.stages button:hover:not(.on){background:#fafcfa}
+.fun{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;margin-top:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.panel h4{font-size:15px;font-weight:600;margin-bottom:12px}
+.panel ul.ls{--c:var(--wa)}
+.qr div{display:grid;grid-template-columns:104px 1fr;gap:10px;font-size:13px;line-height:1.4;padding:8px 0;border-bottom:1px solid var(--soft);color:var(--ink2)}
+.qr div:last-child{border-bottom:0}
+.qr code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--wa);font-weight:600}
+
+/* mensagens */
+.msgs{display:grid;grid-template-columns:310px 1fr;gap:22px;margin-top:20px;flex:1;min-height:0}
+.mlist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;align-self:start}
+.mlist button{padding:10px 14px;border-bottom:1px solid var(--soft);font-size:13.5px;font-weight:600;display:flex;gap:10px;align-items:baseline;transition:background .2s}
+.mlist button:last-child{border-bottom:0}
+.mlist button .num{margin:0;font-size:11.5px;color:var(--mut)}
+.mlist button:hover:not(.on){background:#fafcfa}
+.mlist button.on{background:var(--brand-l);box-shadow:inset 3px 0 0 var(--wa)}
+.mlist button.on .num{color:var(--wa)}
+.mview{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column}
+.mview .when{font-size:13px;color:var(--ink2);padding-bottom:12px;border-bottom:1px solid var(--soft);margin-bottom:14px}
+.mview .when b{color:var(--ink);font-weight:600}
+.bubble{align-self:flex-start;max-width:660px;background:#eaf5ee;border:1px solid #d3e8db;border-radius:8px;padding:14px 16px;font-size:14.5px;line-height:1.55;white-space:pre-line;color:var(--ink)}
+.mview .ft{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}
+
+/* tabelas */
+.tbl{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tr{display:grid;border-bottom:1px solid var(--soft)}
+.tr:last-child{border-bottom:0}
+.tr > div{padding:10px 16px;font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.th{background:var(--soft)}
+.th > div{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:9px 16px}
+.obj .tr{grid-template-columns:220px 1fr 290px}
+.obj .tr:not(.th) > div:first-child{font-weight:600;color:var(--ink)}
+
+/* roteiro */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:22px}
+.steps button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;transition:border-color .2s,box-shadow .2s}
+.steps button .num{color:var(--mut)}
+.steps button b{display:block;font-size:15px;font-weight:600}
+.steps button small{display:block;font-size:12.5px;color:var(--mut);margin-top:3px}
+.steps button:hover:not(.on){border-color:#b9cbbf}
+.steps button.on{border-color:var(--sind);box-shadow:inset 0 3px 0 var(--sind)}
+.steps button.on .num{color:var(--sind)}
+.rote{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.say{background:#fff;border:1px solid var(--line);border-left:3px solid var(--sind);border-radius:8px;padding:20px 22px}
+.say p{font-size:18px;line-height:1.55;color:var(--ink)}
+.rote ul.ls{--c:var(--sind)}
+
+/* indicação */
+.indic{display:grid;grid-template-columns:1fr 440px;gap:36px;margin-top:20px}
+.flow{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;align-self:start}
+.flow > div{display:grid;grid-template-columns:40px 1fr;padding:13px 16px;border-bottom:1px solid var(--soft)}
+.flow > div:last-child{border-bottom:0}
+.flow .num{color:var(--ind);margin:2px 0 0}
+.flow h4{font-size:14.5px;font-weight:600}
+.flow p{font-size:13.5px;color:var(--ink2);line-height:1.45;margin-top:2px}
+.cardm{border-radius:8px;height:156px;padding:18px 20px;display:flex;flex-direction:column}
+.cardm.f{background:var(--brand-d);color:#fff;justify-content:space-between}
+.cardm.f img{height:30px;align-self:flex-start}
+.cardm.f b{font-size:19px;line-height:1.25;display:block}
+.cardm.f p{font-size:12.5px;line-height:1.45;color:#cfe0d6;margin-top:6px}
+.cardm.b{background:#fff;border:1px solid var(--line);margin-top:10px;gap:2px}
+.cardm.b b{font-size:13px;margin-bottom:2px}
+.cardm.b .ln{font-size:12px;color:var(--mut);border-bottom:1px solid var(--line);padding:6px 0 3px}
+.cardm.b .ct{font-size:12px;color:var(--ink2);margin-top:auto}
+.cap2{font-size:11.5px;color:var(--mut);margin-bottom:6px}
+
+/* prospecção */
+.pros{display:grid;grid-template-columns:310px 1fr;gap:22px;margin-top:20px;flex:1;min-height:0}
+.pros .mlist button{flex-direction:column;align-items:flex-start;gap:1px;padding:10px 16px}
+.pros .mlist button small{font-size:12px;font-weight:400;color:var(--mut)}
+.pros .mlist button.on{background:var(--gold-l);box-shadow:inset 3px 0 0 var(--ind)}
+.pview{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column}
+.pview .lbl{margin-top:16px}
+.pview .lbl:first-child{margin-top:0}
+.pview p{font-size:14px;line-height:1.55;color:var(--ink2)}
+.pview .bubble{background:var(--soft);border-color:var(--line);max-width:none;align-self:stretch}
+.pview .ft{margin-top:auto;padding-top:12px;display:flex;justify-content:flex-end}
+
+/* agenda */
+.ag{margin-top:18px;display:grid;grid-template-columns:150px repeat(5,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.ag > div{padding:14px 12px;font-size:13px;line-height:1.45;color:var(--ink2);border-right:1px solid var(--soft);border-bottom:1px solid var(--soft)}
+.ag > div:nth-child(6n){border-right:0}
+.ag > div:nth-last-child(-n+6){border-bottom:0}
+.ag .h{background:var(--soft);font-size:12px;font-weight:600;color:var(--ink)}
+.ag .rh{font-size:13px;font-weight:600;color:var(--ink);display:flex;gap:8px;background:#fbfcfb}
+.ag .rh::before{content:"";width:3px;height:16px;border-radius:2px;background:var(--c);flex:none;margin-top:1px}
+.ag .x{background:#fafbfa}
+.ag .sd{background:#f1f7f3;color:var(--ink);font-weight:600}
+
+/* estimativa */
+.calc{display:grid;grid-template-columns:1.18fr .82fr;gap:24px;margin-top:20px}
+.calc .tbl{margin-top:0}
+.ct .tr{grid-template-columns:170px 1fr 104px 84px;align-items:center}
+.ct .tr > div{padding:12px 16px}
+.ct .tr:not(.th) > div:first-child{font-weight:600;color:var(--ink);display:flex;gap:8px;align-items:center}
+.ct .tr:not(.th) > div:first-child::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c)}
+.ct .rg{display:grid;grid-template-columns:1fr 36px;gap:10px;align-items:center}
+.ct input[type=range]{width:100%;accent-color:var(--brand)}
+.ct output{font-weight:600;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.ct .k{font-weight:600;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.pc{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:#fff}
+.pc input{width:30px;border:0;outline:0;text-align:right;font-weight:600;background:transparent}
+.tk{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13.5px;color:var(--ink2)}
+.tk label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:#fff;font-weight:600;color:var(--ink)}
+.tk input{width:90px;border:0;outline:0;font-weight:600;background:transparent}
+.res{background:var(--brand-d);color:#fff;border-radius:8px;padding:22px 24px;display:flex;flex-direction:column;gap:16px}
+.res .kp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res .kp > div{border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:12px}
+.res small{display:block;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#a9c2b4;font-weight:600}
+.res .kp b{display:block;font-size:25px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.res .kp .big b{color:#e2c477}
+.bars .br{display:grid;grid-template-columns:150px 1fr 40px;gap:10px;align-items:center;font-size:12.5px;color:#cfe0d6;margin-top:8px}
+.bars .tb{height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
+.bars .tb i{display:block;height:100%;background:#e2c477;border-radius:4px;transition:width .3s}
+.bars .br span:last-child{text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+.res .nt{font-size:12.5px;color:#b9cfc2;line-height:1.5;margin-top:auto}
+
+/* próximos passos */
+.ns .tr{grid-template-columns:52px 1fr 150px 140px 210px;align-items:center}
+.ns .tr > div{padding:11px 14px}
+.ns .tr:not(.th) > div:first-child{font-weight:700;color:var(--brand);font-size:12.5px;font-variant-numeric:tabular-nums}
+.ns .tr:not(.th) > div:nth-child(2){color:var(--ink)}
+.ns .cn{display:inline-flex;align-items:center;gap:7px;font-size:13px}
+.ns .cn::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c)}
+.ns input{width:100%;border:0;border-bottom:1px solid var(--line);outline:0;padding:4px 2px;font-size:13.5px;background:transparent}
+.ns input:focus{border-color:var(--brand)}
+.ns input::placeholder{color:#a9b5ae}
+
+/* regiões */
+.reg3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.rc{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column}
+.rc .hd{display:flex;justify-content:space-between;align-items:baseline}
+.rc h3{font-size:19px;font-weight:700}
+.rc .qt{font-size:12px;font-weight:600;color:var(--c)}
+.rc .pp{font-size:14px;font-weight:600;color:var(--ink);margin:4px 0 10px}
+.rc dl{display:grid;grid-template-columns:96px 1fr;gap:7px 10px;font-size:13px;line-height:1.4;border-top:1px solid var(--soft);padding-top:10px}
+.rc dt{color:var(--mut);font-weight:600;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;padding-top:1px}
+.rc dd{color:var(--ink2)}
+.rgv{display:grid;grid-template-columns:350px 1fr;gap:22px;margin-top:16px;flex:1;min-height:0}
+.rgl{display:flex;flex-direction:column;gap:10px}
+.rts{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.rts div{padding:9px 14px;border-bottom:1px solid var(--soft)}
+.rts div:last-child{border-bottom:0}
+.rts b{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+.rts span{display:block;font-size:12.5px;line-height:1.4;color:var(--ink2);margin-top:1px}
+.rkp{background:var(--soft);border-radius:8px;padding:11px 14px;display:grid;grid-template-columns:92px 1fr;gap:6px 10px;font-size:12.5px;line-height:1.4;color:var(--ink2)}
+.rkp dt{font-weight:600;color:var(--mut);font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding-top:1px}
+.rgr{display:flex;flex-direction:column;min-height:0}
+.rgr .tabs button.on{border-color:var(--c)}
+.rgr .pane{margin-top:14px}
+.dm{grid-template-columns:repeat(3,1fr);gap:12px}
+.dm .card{border-top:3px solid var(--c)}
+.dm .card .sv{font-size:12.5px;color:var(--ink);font-weight:600;margin:6px 0;line-height:1.4}
+.ac,.cl{grid-template-columns:1fr;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.ac > div,.cl > div{display:grid;grid-template-columns:130px 1fr;gap:12px;padding:11px 16px;border-bottom:1px solid var(--soft);font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.ac > div:last-child,.cl > div:last-child{border-bottom:0}
+.ac b,.cl b{color:var(--ink);font-weight:600;display:flex;gap:8px;align-items:baseline}
+.ac b::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--k);flex:none}
+.ms{grid-template-columns:1fr 1fr;gap:12px}
+.ms .mb{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.ms .bubble{font-size:13px;max-width:none;align-self:stretch;padding:12px 14px}
+.ms .ig2{background:var(--soft);border-color:var(--line)}
+.ms .mb .btn{align-self:flex-start}
+.rz{margin-top:18px;display:grid;grid-template-columns:120px repeat(4,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.rz > div{padding:12px 13px;font-size:13px;line-height:1.45;color:var(--ink2);border-right:1px solid var(--soft);border-bottom:1px solid var(--soft)}
+.rz > div:nth-child(5n){border-right:0}
+.rz > div:nth-last-child(-n+5){border-bottom:0}
+.rz .h{background:var(--soft);font-size:12px;font-weight:600;color:var(--ink);border-top:3px solid var(--c,transparent)}
+.rz .h small{display:block;font-weight:500;color:var(--mut);margin-top:2px}
+.rz .rh{font-size:13px;font-weight:600;color:var(--ink);background:#fbfcfb}
+.rz .fx{background:#fbfcfb}
+
+/* navegação */
+#nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:rgba(19,30,25,.9);padding:5px;border-radius:8px;z-index:20;transition:opacity .3s}
+#nav.hide{opacity:0;pointer-events:none}
+#nav button{width:32px;height:32px;border-radius:6px;color:#e6eee9;display:grid;place-items:center}
+#nav button:hover{background:rgba(255,255,255,.12)}
+#count{font-size:12px;color:#c5d3cb;min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+#prog{position:fixed;left:0;top:0;height:2px;background:var(--gold);z-index:21;transition:width .3s}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="viewport"><div id="stage">
+
+<!-- 01 · Capa -->
+<section class="slide cover">
+  <div class="photo"></div>
+  <img class="logo" src="https://www.consuaterescriturar.com.br/img/logo-consuater-nova.png" alt="Consuater Escriturar" onerror="this.style.display='none'">
+  <div class="tt">
+    <div class="eb">Consuater Escriturar</div>
+    <h1>Plano comercial</h1>
+    <p class="sub">Ações de venda para Instagram, WhatsApp, sindicatos rurais e indicação, com planos para cada região atendida.</p>
+  </div>
+  <div class="bot">
+    <div class="toc">
+      <button data-go="1"><span>01</span>Visão geral</button>
+      <button data-go="2"><span>02</span>Planos por região</button>
+      <button data-go="6"><span>03</span>Instagram</button>
+      <button data-go="9"><span>04</span>WhatsApp</button>
+      <button data-go="12"><span>05</span>Sindicatos</button>
+      <button data-go="14"><span>06</span>Indicação e prospecção</button>
+      <button data-go="16"><span>07</span>Rotina e metas</button>
+    </div>
+    <div class="meta">Presidente Tancredo Neves (BA) · Recôncavo, Baixo Sul e Vale do Jiquiriçá · Dezembro de 2026</div>
+  </div>
+</section>
+
+<!-- 02 · Visão geral -->
+<section class="slide">
+  <div class="sh"><i></i><b>Visão geral</b></div>
+  <h2>Cada canal cumpre uma função no processo de venda</h2>
+  <p class="lead">Os quatro canais funcionam em sequência e o resultado de um depende do anterior. Por isso, devem ser planejados e acompanhados em conjunto.</p>
+  <div class="chan">
+    <div class="cc" style="--c:var(--ig)"><span class="num">01</span><h3>Instagram</h3><p class="fn">Gerar interesse e iniciar conversas</p>
+      <ul class="ls"><li>Perfil com chamada clara para o WhatsApp</li><li>Três publicações por semana</li><li>Palavra-chave nos comentários e enquetes nos stories</li></ul>
+      <div class="kpi"><small>Indicador</small>Conversas iniciadas por mês</div></div>
+    <div class="cc" style="--c:var(--wa)"><span class="num">02</span><h3>WhatsApp</h3><p class="fn">Qualificar, enviar proposta e acompanhar</p>
+      <ul class="ls"><li>Etiquetas por etapa do funil</li><li>Primeira resposta em até 1 hora</li><li>Retornos no 3º e no 7º dia após a proposta</li></ul>
+      <div class="kpi"><small>Indicador</small>Propostas enviadas e taxa de fechamento</div></div>
+    <div class="cc" style="--c:var(--sind)"><span class="num">03</span><h3>Sindicatos</h3><p class="fn">Atender presencialmente e fechar</p>
+      <ul class="ls"><li>Divulgação prévia de cada visita</li><li>Roteiro de atendimento em cinco etapas</li><li>Registro de todos os produtores atendidos</li></ul>
+      <div class="kpi"><small>Indicador</small>Atendimentos por visita e contratos no dia</div></div>
+    <div class="cc" style="--c:var(--ind)"><span class="num">04</span><h3>Indicação</h3><p class="fn">Ampliar a carteira com baixo custo</p>
+      <ul class="ls"><li>Programa de indicação com recompensa</li><li>Reativação da base de clientes</li><li>Visitas regulares a parceiros</li></ul>
+      <div class="kpi"><small>Indicador</small>Indicações recebidas e convertidas</div></div>
+  </div>
+  <p class="note">O cliente bem atendido gera indicações e conteúdo para o Instagram, o que reinicia o ciclo.</p>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+<!-- 03 · Regiões: resumo -->
+<section class="slide">
+  <div class="sh"><i></i><b>Planos por região</b><span>/</span>Resumo</div>
+  <h2>Três regiões, três estratégias de venda</h2>
+  <p class="lead">São 46 municípios em três regiões com economias e distâncias diferentes. Cada uma recebe uma função, uma frequência de visitas e um serviço de entrada próprios.</p>
+  <div class="reg3">
+    <div class="rc" style="--c:var(--rec)"><div class="hd"><h3>Recôncavo</h3><span class="qt">17 municípios</span></div><p class="pp">Ganhar volume nas cidades-polo</p>
+      <dl><dt>Perfil</dt><dd>Região mais urbana, com comércio forte em Santo Antônio de Jesus e Cruz das Almas, pequenas propriedades e muitas terras de herança</dd>
+      <dt>Entrada</dt><dd>Escritura de lote, chácara e terra de herança</dd>
+      <dt>Frequência</dt><dd>1 semana por mês</dd>
+      <dt>Parceiros</dt><dd>Cartórios, advogados e corretores de imóveis</dd></dl></div>
+    <div class="rc" style="--c:var(--bxs)"><div class="hd"><h3>Baixo Sul</h3><span class="qt">14 municípios · sede</span></div><p class="pp">Proteger e aprofundar a base</p>
+      <dl><dt>Perfil</dt><dd>Região-sede, onde a marca é mais conhecida. Cacau, cravo, guaraná e seringueira; turismo no litoral e nas ilhas</dd>
+      <dt>Entrada</dt><dd>Cadastros rurais e projetos de crédito rural</dd>
+      <dt>Frequência</dt><dd>2 semanas por mês</dd>
+      <dt>Parceiros</dt><dd>BNB, Banco do Brasil, Caixa, CFR, cooperativas e lojas agropecuárias</dd></dl></div>
+    <div class="rc" style="--c:var(--vjq)"><div class="hd"><h3>Vale do Jiquiriçá</h3><span class="qt">15 municípios</span></div><p class="pp">Abrir mercado com rotas agendadas</p>
+      <dl><dt>Perfil</dt><dd>Mais distante da base. Vale úmido de agricultura familiar e faixa de transição para o semiárido, com pecuária</dd>
+      <dt>Entrada</dt><dd>Diagnóstico da documentação e cadastros rurais</dd>
+      <dt>Frequência</dt><dd>1 semana por mês, em rodízio de rotas</dd>
+      <dt>Parceiros</dt><dd>Técnicos de ATER, secretarias de agricultura, Agroamigo e rádios</dd></dl></div>
+  </div>
+  <p class="note"><b>Medir por região:</b> além da etapa do funil, cada contato no WhatsApp recebe a etiqueta da região (REC, BXS ou VJQ). Assim a equipe vê onde a venda acontece e ajusta as rotas a cada trimestre.</p>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+<!-- 04-06 · Regiões: detalhe (conteúdo montado pelo script) -->
+<section class="slide" style="--c:var(--rec)">
+  <div class="sh"><i></i><b>Planos por região</b><span>/</span>Recôncavo</div>
+  <h2>Recôncavo: escritura e herança nas cidades-polo</h2>
+  <p class="lead">Comércio forte em Santo Antônio de Jesus e Cruz das Almas, propriedades pequenas e muitas terras de família ainda sem partilha.</p>
+  <div class="rgv" data-reg="0"></div>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+<section class="slide" style="--c:var(--bxs)">
+  <div class="sh"><i></i><b>Planos por região</b><span>/</span>Baixo Sul</div>
+  <h2>Baixo Sul: crédito rural e presença constante na região-sede</h2>
+  <p class="lead">Onde a Consuater é mais conhecida. O crédito agrícola das lavouras de cacau, cravo e guaraná é o principal motivo de contratação.</p>
+  <div class="rgv" data-reg="1"></div>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+<section class="slide" style="--c:var(--vjq)">
+  <div class="sh"><i></i><b>Planos por região</b><span>/</span>Vale do Jiquiriçá</div>
+  <h2>Vale do Jiquiriçá: rotas agendadas para abrir mercado</h2>
+  <p class="lead">Região mais distante, com dois perfis: vale úmido de agricultura familiar e faixa de transição para o semiárido. Cada viagem precisa sair com a agenda cheia.</p>
+  <div class="rgv" data-reg="2"></div>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+<!-- 07 · Instagram: perfil -->
+<section class="slide">
+  <div class="sh" style="--c:var(--ig)"><i></i><b>Instagram</b><span>/</span>Perfil</div>
+  <h2>O perfil deve mostrar, de imediato, o que a empresa faz e como contratar</h2>
+  <div class="perfil">
+    <div>
+      <div class="tabs" data-tabs="perfil"><button>Perfil atual</button><button class="on">Perfil proposto</button></div>
+      <div class="ig pane" data-pane="perfil">
+        <div class="top"><div class="av"></div><div class="st"><div><b>1.624</b>seguidores</div><div><b>856</b>seguindo</div></div></div>
+        <div class="nm">CONSUATER ESCRITURAR</div>
+        <div class="bio">🗂️ Escritura de Imóvel
+👷🏽Assistência Técnica/Produção Rural
+💰Projetos de Custeio/Investimento
+📍Plantas, Memoriais... mais</div>
+        <div class="lk">wa.me/5573981830662</div>
+        <div class="bt"><span>Seguir</span><span>Mensagem</span></div>
+        <div class="hl"><div><i>E</i>Eventos</div><div><i>Q</i>Quem somos</div><div><i>F</i>Feedback</div><div><i>S</i>Serviços</div><div><i>P</i>Projetos</div><div><i>C</i>Campo</div></div>
+      </div>
+      <div class="ig prop pane on" data-pane="perfil">
+        <div class="top"><div class="av"></div><div class="st"><div><b>1.624</b>seguidores</div><div><b>856</b>seguindo</div></div></div>
+        <div class="nm">CONSUATER ESCRITURAR</div>
+        <div class="bio" id="bioP"></div>
+        <div class="lk">wa.me/5573981830662</div>
+        <div class="bt"><span>Seguir</span><span>Mensagem</span><span>WhatsApp</span></div>
+        <div class="hl"><div><i>S</i>Serviços</div><div><i>C</i>Crédito rural</div><div><i>A</i>Agenda</div><div><i>C</i>Clientes</div><div><i>D</i>Dúvidas</div></div>
+      </div>
+    </div>
+    <div class="recs">
+      <div class="rec"><span class="num">01</span><h4>Bio objetiva</h4><p>Serviços principais, região atendida e atendimento nos sindicatos, dentro do limite de 150 caracteres do Instagram.</p><div class="act"><button class="btn" id="cpBio">Copiar bio</button><span id="bioCount"></span></div></div>
+      <div class="rec"><span class="num">02</span><h4>Link do WhatsApp com mensagem pré-preenchida</h4><p>O contato chega identificado como vindo do Instagram, o que permite medir a origem das vendas.</p><div class="act"><button class="btn" id="cpLink">Copiar link</button></div></div>
+      <div class="rec"><span class="num">03</span><h4>Três publicações fixadas</h4><p>Quem somos e onde atendemos; como funciona o serviço e quais documentos levar; depoimento de cliente.</p></div>
+      <div class="rec"><span class="num">04</span><h4>Destaques organizados pela decisão de compra</h4><p>Serviços, Crédito rural, Agenda, Clientes e Dúvidas (preço, prazo e documentos).</p></div>
+    </div>
+  </div>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+<!-- 04 · Instagram: publicações -->
+<section class="slide">
+  <div class="sh" style="--c:var(--ig)"><i></i><b>Instagram</b><span>/</span>Publicações</div>
+  <h2>Toda publicação deve terminar com uma chamada para ação</h2>
+  <div class="tabs" data-tabs="pub" style="margin-top:18px"><button class="on">Educativa</button><button>Prova social</button><button>Agenda</button><button>Oferta</button></div>
+  <div class="pub pane on" data-pane="pub">
+    <div>
+      <div class="lbl">Objetivo</div><p class="tx">Mostrar ao produtor que existe uma pendência na documentação do imóvel e que a Consuater resolve.</p>
+      <div class="lbl">Pautas sugeridas</div><ul class="ls"><li>Sem CAR regularizado, o banco não libera o custeio</li><li>Recibo de compra não substitui a escritura</li><li>Documentos exigidos para o Pronaf</li><li>O que é georreferenciamento e quando é obrigatório</li></ul>
+      <div class="lbl">Chamada para ação</div><div class="cta">Comente CRÉDITO para receber pelo direct a lista de documentos.</div>
+    </div>
+    <div><div class="post"><img src="https://www.consuaterescriturar.com.br/img/logo-consuater-nova.png" alt="" onerror="this.style.visibility='hidden'"><div><div class="tg">Crédito rural</div><div class="tl">Sem CAR regularizado, o banco não libera o custeio</div><div class="sb">Três passos para regularizar antes do Plano Safra</div></div></div>
+      <p class="pcap"><b>consuaterescriturar</b> Comente CRÉDITO e enviamos pelo direct a lista de documentos necessários.</p></div>
+  </div>
+  <div class="pub pane" data-pane="pub">
+    <div>
+      <div class="lbl">Objetivo</div><p class="tx">Reduzir a desconfiança com casos reais de clientes da região.</p>
+      <div class="lbl">Pautas sugeridas</div><ul class="ls"><li>Cliente com a escritura em mãos, com autorização</li><li>Depoimento em vídeo de 20 a 30 segundos</li><li>Mapa da área antes e depois da regularização</li><li>Avaliações recebidas no Google</li></ul>
+      <div class="lbl">Chamada para ação</div><div class="cta">Para regularizar o seu imóvel, fale com a nossa equipe pelo WhatsApp (link na bio).</div>
+    </div>
+    <div><div class="post dk"><img src="https://www.consuaterescriturar.com.br/img/logo-consuater-nova.png" alt="" onerror="this.style.visibility='hidden'"><div><div class="tg">Cliente Consuater</div><div class="tl">“Depois de 30 anos, a terra está no nosso nome.”</div><div class="sb">[Nome do cliente], [município]</div></div></div>
+      <p class="pcap"><b>consuaterescriturar</b> Mais um imóvel regularizado em [município]. Fale com a nossa equipe pelo WhatsApp.</p></div>
+  </div>
+  <div class="pub pane" data-pane="pub">
+    <div>
+      <div class="lbl">Objetivo</div><p class="tx">Levar público aos atendimentos nos sindicatos. O produtor vê a publicação, se programa e chega com os documentos.</p>
+      <div class="lbl">Pautas sugeridas</div><ul class="ls"><li>Toda sexta-feira, a agenda da semana seguinte</li><li>Publicação em parceria (collab) com o perfil do sindicato</li><li>Stories durante o atendimento</li><li>Lista de documentos para levar</li></ul>
+      <div class="lbl">Chamada para ação</div><div class="cta">Marque quem precisa regularizar o imóvel.</div>
+    </div>
+    <div><div class="post lt"><img src="https://www.consuaterescriturar.com.br/img/logo-consuater-nova.png" alt="" onerror="this.style.visibility='hidden'"><div><div class="tg">Atendimento</div><div class="tl">[Dia], das 9h às 16h, no sindicato de [município]</div><div class="sb" style="color:var(--ink2);opacity:1">Leve RG, CPF e os documentos que tiver do imóvel.</div></div></div>
+      <p class="pcap"><b>consuaterescriturar</b> Na próxima [dia], estaremos no sindicato de [município]. Marque quem precisa regularizar o imóvel.</p></div>
+  </div>
+  <div class="pub pane" data-pane="pub">
+    <div>
+      <div class="lbl">Objetivo</div><p class="tx">Dar um motivo para a decisão imediata, com prazo definido. Uma oferta por mês.</p>
+      <div class="lbl">Pautas sugeridas</div><ul class="ls"><li>Diagnóstico sem custo da documentação, válido no mês</li><li>Condição especial para associados dos sindicatos parceiros</li><li>Parcelamento da regularização</li></ul>
+      <div class="lbl">Chamada para ação</div><div class="cta">Agenda limitada neste mês. Solicite pelo WhatsApp.</div>
+    </div>
+    <div><div class="post gd"><img src="https://www.consuaterescriturar.com.br/img/logo-consuater-nova.png" alt="" onerror="this.style.visibility='hidden'"><div><div class="tg">Condição do mês</div><div class="tl">Diagnóstico sem custo da documentação do seu imóvel</div><div class="sb">Saiba o que falta para escriturar ou acessar crédito.</div></div></div>
+      <p class="pcap"><b>consuaterescriturar</b> Neste mês, diagnóstico sem custo da documentação do imóvel. Comente QUERO e entraremos em contato.</p></div>
+  </div>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+<!-- 05 · Instagram: conversas -->
+<section class="slide">
+  <div class="sh" style="--c:var(--ig)"><i></i><b>Instagram</b><span>/</span>Conversas</div>
+  <h2>Como converter seguidores em conversas no WhatsApp</h2>
+  <p class="lead">O número de seguidores não gera receita por si só. A meta do Instagram é iniciar conversas que possam virar proposta.</p>
+  <div class="g3">
+    <div class="card"><span class="num" style="color:var(--ig)">01</span><h4>Palavra-chave nos comentários</h4><p>Publicações com “Comente ESCRITURA”. Cada comentário recebe resposta individual no direct, com pedido de município e serviço.</p></div>
+    <div class="card"><span class="num" style="color:var(--ig)">02</span><h4>Enquetes nos stories</h4><p>“Seu imóvel já tem escritura?” Quem responder “não” recebe contato da equipe no mesmo dia.</p></div>
+    <div class="card"><span class="num" style="color:var(--ig)">03</span><h4>Caixa de perguntas</h4><p>Dúvidas sobre crédito rural respondidas em vídeo. Quem enviou a pergunta é chamado no direct.</p></div>
+    <div class="card"><span class="num" style="color:var(--ig)">04</span><h4>Resposta padrão no direct</h4><p>Mensagem salva que agradece o contato e direciona para o WhatsApp comercial, onde a venda é acompanhada.</p></div>
+    <div class="card"><span class="num" style="color:var(--ig)">05</span><h4>Impulsionamento local</h4><p>Somente publicações com bom desempenho, de R$ 10 a R$ 20 por dia, restritas aos municípios da agenda da semana, com objetivo “mensagens”.</p></div>
+    <div class="card"><span class="num" style="color:var(--ig)">06</span><h4>Publicações em parceria</h4><p>Collab com sindicatos, rádios e lojas agropecuárias, para alcançar o público desses perfis sem custo.</p></div>
+  </div>
+  <p class="note"><b>Frequência mínima:</b> três publicações por semana, stories diários e resposta a comentários e mensagens no mesmo dia.</p>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+<!-- 06 · WhatsApp: funil -->
+<section class="slide">
+  <div class="sh" style="--c:var(--wa)"><i></i><b>WhatsApp</b><span>/</span>Funil de vendas</div>
+  <h2>As etiquetas do WhatsApp Business organizam o funil de vendas</h2>
+  <p class="lead">Cada contato recebe a etiqueta da etapa em que está. Selecione uma etapa para ver as ações correspondentes.</p>
+  <div class="stages" id="funil">
+    <button class="on"><span class="num">01</span><b>Novo contato</b><small>Primeira mensagem recebida</small></button>
+    <button><span class="num">02</span><b>Proposta enviada</b><small>Valor e prazo informados</small></button>
+    <button><span class="num">03</span><b>Aguardando documentos</b><small>Cliente decidiu, faltam documentos</small></button>
+    <button><span class="num">04</span><b>Contratado</b><small>Contrato assinado ou entrada paga</small></button>
+    <button><span class="num">05</span><b>Não contratou</b><small>Sem fechamento no momento</small></button>
+  </div>
+  <div class="fun">
+    <div class="panel"><h4 id="funT"></h4><ul class="ls" id="funL"></ul></div>
+    <div class="panel"><h4>Respostas rápidas</h4><div class="qr">
+      <div><code>/saudacao</code>Boas-vindas e pedido de município e serviço</div>
+      <div><code>/documentos</code>Lista de documentos por serviço</div>
+      <div><code>/agenda</code>Próximos atendimentos nos sindicatos</div>
+      <div><code>/pagamento</code>Formas de pagamento e parcelamento</div>
+      <div><code>/avaliacao</code>Link para avaliação no Google</div>
+    </div></div>
+  </div>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+<!-- 07 · WhatsApp: mensagens -->
+<section class="slide">
+  <div class="sh" style="--c:var(--wa)"><i></i><b>WhatsApp</b><span>/</span>Mensagens padrão</div>
+  <h2>Mensagens padrão para cada etapa da venda</h2>
+  <p class="lead">Os campos entre colchetes devem ser preenchidos antes do envio.</p>
+  <div class="msgs">
+    <div class="mlist" id="msgs">
+      <button class="on"><span class="num">01</span>Primeiro contato</button>
+      <button><span class="num">02</span>Envio de proposta</button>
+      <button><span class="num">03</span>Retorno no 3º dia</button>
+      <button><span class="num">04</span>Retorno no 7º dia</button>
+      <button><span class="num">05</span>Entrega e avaliação</button>
+      <button><span class="num">06</span>Pedido de indicação</button>
+      <button><span class="num">07</span>Reativação de cliente</button>
+      <button><span class="num">08</span>Aviso de atendimento</button>
+    </div>
+    <div class="mview"><div class="when"><b>Quando usar:</b> <span id="msgW"></span></div><div class="bubble" id="msgT"></div><div class="ft"><span>Texto pronto para colar no WhatsApp Business</span><button class="btn" id="cpMsg">Copiar texto</button></div></div>
+  </div>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+<!-- 08 · Objeções -->
+<section class="slide">
+  <div class="sh" style="--c:var(--wa)"><i></i><b>WhatsApp e sindicatos</b><span>/</span>Objeções</div>
+  <h2>Respostas para as objeções mais frequentes</h2>
+  <div class="tbl obj">
+    <div class="tr th"><div>Objeção</div><div>Resposta sugerida</div><div>Orientação</div></div>
+    <div class="tr"><div>“Está caro.”</div><div>“Entendo. Com a escritura, o imóvel passa a valer mais, pode ser financiado e fica seguro para a família. O valor pode ser parcelado. Posso fazer uma simulação?”</div><div>Comparar o preço com o ganho de valor do imóvel e oferecer parcelamento.</div></div>
+    <div class="tr"><div>“Vou pensar.”</div><div>“Claro. Para ajudar na decisão: a dúvida é sobre o valor, o prazo ou os documentos?”</div><div>Identificar a dúvida real e combinar a data do retorno.</div></div>
+    <div class="tr"><div>“Agora não é o momento.”</div><div>“O prazo do banco para o custeio não muda. Começando agora, a documentação fica pronta antes da safra.”</div><div>Mostrar o custo de adiar: crédito, inventário ou venda do imóvel.</div></div>
+    <div class="tr"><div>“Já tenho o recibo de compra.”</div><div>“O recibo comprova a compra, mas não transfere a propriedade. Sem escritura registrada, o imóvel não pode ser financiado nem vendido com segurança.”</div><div>Explicar o risco com clareza, sem alarmismo.</div></div>
+    <div class="tr"><div>“Outra empresa cobra menos.”</div><div>“É possível. O nosso serviço inclui medição com equipamento de precisão, documentação completa e acompanhamento até o registro. Um trabalho refeito acaba saindo mais caro.”</div><div>Comparar o escopo do serviço, não apenas o preço.</div></div>
+    <div class="tr"><div>“Já tive problema com esse tipo de serviço.”</div><div>“Entendo a preocupação. Atendemos aqui no sindicato e temos clientes na região. Posso passar o contato de um cliente do seu município.”</div><div>Usar referências locais: clientes, sindicato e avaliações.</div></div>
+  </div>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+<!-- 09 · Sindicatos: roteiro -->
+<section class="slide">
+  <div class="sh" style="--c:var(--sind)"><i></i><b>Sindicatos</b><span>/</span>Roteiro de atendimento</div>
+  <h2>Roteiro de atendimento em cinco etapas</h2>
+  <p class="lead">Aplicável a cada produtor atendido no sindicato. O objetivo é encerrar todo atendimento com um próximo passo definido.</p>
+  <div class="steps" id="rot">
+    <button class="on"><span class="num">01</span><b>Recepção</b><small>Apresentação</small></button>
+    <button><span class="num">02</span><b>Objetivo</b><small>Entender a necessidade</small></button>
+    <button><span class="num">03</span><b>Diagnóstico</b><small>Conferir documentos</small></button>
+    <button><span class="num">04</span><b>Proposta</b><small>Solução, prazo e valor</small></button>
+    <button><span class="num">05</span><b>Fechamento</b><small>Próximo passo definido</small></button>
+  </div>
+  <div class="rote">
+    <div class="say"><div class="lbl">Exemplo de abordagem</div><p id="rotS"></p></div>
+    <div class="panel"><div class="lbl">Orientações</div><ul class="ls" id="rotL"></ul></div>
+  </div>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+<!-- 10 · Sindicatos: ampliação -->
+<section class="slide">
+  <div class="sh" style="--c:var(--sind)"><i></i><b>Sindicatos</b><span>/</span>Ampliação</div>
+  <h2>Como aumentar o volume de atendimentos em cada sindicato</h2>
+  <div class="g3">
+    <div class="card"><span class="num" style="color:var(--sind)">01</span><h4>Palestra antes do atendimento</h4><p>Apresentação de 15 minutos sobre documentação para o crédito rural. Atrai público e posiciona a empresa como referência técnica.</p></div>
+    <div class="card"><span class="num" style="color:var(--sind)">02</span><h4>Condição para associados</h4><p>Benefício exclusivo, como desconto ou parcelamento. O sindicato passa a ter um serviço a oferecer e tem motivo para divulgá-lo.</p></div>
+    <div class="card"><span class="num" style="color:var(--sind)">03</span><h4>Divulgação pela diretoria</h4><p>Vídeo curto do presidente do sindicato convidando os associados. A recomendação da diretoria tem mais peso que a da empresa.</p></div>
+    <div class="card"><span class="num" style="color:var(--sind)">04</span><h4>Calendário fixo</h4><p>Mesmo dia de cada mês em cada município, por exemplo, a primeira terça-feira. Facilita a programação do produtor e a divulgação.</p></div>
+    <div class="card"><span class="num" style="color:var(--sind)">05</span><h4>Novas parcerias</h4><p>Priorizar os municípios com mais contatos no WhatsApp e propor parceria ao sindicato local, já com calendário definido.</p></div>
+    <div class="card"><span class="num" style="color:var(--sind)">06</span><h4>Datas de maior demanda</h4><p>Lançamento do Plano Safra, prazo de declaração do ITR e Dia do Agricultor (28 de julho): mutirões com divulgação reforçada.</p></div>
+  </div>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+<!-- 11 · Indicação -->
+<section class="slide">
+  <div class="sh" style="--c:var(--ind)"><i></i><b>Indicação e prospecção</b><span>/</span>Programa de indicação</div>
+  <h2>Programa de indicação estruturado</h2>
+  <p class="lead">Com quase 5 mil clientes atendidos, a indicação é o canal de menor custo e o que costuma ter a maior taxa de fechamento.</p>
+  <div class="indic">
+    <div class="flow">
+      <div><span class="num">01</span><div><h4>Momento do pedido</h4><p>Na entrega da documentação, quando o cliente está com o resultado em mãos.</p></div></div>
+      <div><span class="num">02</span><div><h4>Cartões de indicação</h4><p>Entregar dois cartões: um para o cliente e outro para ele repassar a um parente ou vizinho.</p></div></div>
+      <div><span class="num">03</span><div><h4>Recompensa</h4><p>Cliente e indicado recebem o benefício quando o indicado contratar o serviço.</p></div></div>
+      <div><span class="num">04</span><div><h4>Reconhecimento</h4><p>Com autorização, agradecer a indicação publicamente no Instagram.</p></div></div>
+      <div><span class="num">05</span><div><h4>Controle</h4><p>Registrar quem indicou quem e acompanhar os clientes que mais indicam em cada município.</p></div></div>
+    </div>
+    <div>
+      <div class="cap2">Modelo de cartão</div>
+      <div class="cardm f"><img src="https://www.consuaterescriturar.com.br/img/logo-consuater-nova.png" alt="" onerror="this.style.visibility='hidden'"><div><b>Conhece alguém que precisa regularizar a terra?</b><p>Indique a Consuater. Quando a pessoa indicada contratar o serviço, vocês dois recebem um benefício.</p></div></div>
+      <p class="note" style="border-left-color:var(--ind)"><b>Recompensas sugeridas:</b> desconto no próximo serviço, emissão do CCIR ou declaração do ITR sem custo, ou análise de solo.</p>
+    </div>
+  </div>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+<!-- 12 · Prospecção -->
+<section class="slide">
+  <div class="sh" style="--c:var(--ind)"><i></i><b>Indicação e prospecção</b><span>/</span>Prospecção ativa</div>
+  <h2>Parceiros e canais de prospecção ativa</h2>
+  <p class="lead">Pessoas e instituições em contato frequente com produtores que têm pendências na documentação do imóvel.</p>
+  <div class="pros">
+    <div class="mlist" id="pros">
+      <button class="on">Base de clientes<small>Quase 5 mil clientes atendidos</small></button>
+      <button>Agências bancárias<small>Gerentes de crédito rural</small></button>
+      <button>Cartórios e advogados<small>Inventários, compra e venda, usucapião</small></button>
+      <button>Lojas agropecuárias<small>Ponto de encontro semanal do produtor</small></button>
+      <button>Técnicos e cooperativas<small>ATER, cooperativas e associações</small></button>
+      <button>Rádio e feiras<small>Divulgação local</small></button>
+    </div>
+    <div class="pview">
+      <div class="lbl">Por que este canal</div><p id="prW"></p>
+      <div class="lbl">Abordagem sugerida</div><div class="bubble" id="prT"></div>
+      <div class="lbl">Frequência</div><p id="prF"></p>
+      <div class="ft"><button class="btn" id="cpPr">Copiar abordagem</button></div>
+    </div>
+  </div>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+<!-- 17 · Rodízio regional -->
+<section class="slide">
+  <div class="sh" style="--c:var(--ges)"><i></i><b>Rotina</b><span>/</span>Rodízio mensal por região</div>
+  <h2>Rodízio mensal de visitas às três regiões</h2>
+  <p class="lead">Uma região por semana, com atendimento às terças e quintas. O Baixo Sul recebe duas semanas por ser a região-sede.</p>
+  <div class="rz">
+    <div class="h"></div>
+    <div class="h" style="--c:var(--bxs)">Semana 1<small>Baixo Sul · base</small></div>
+    <div class="h" style="--c:var(--rec)">Semana 2<small>Recôncavo</small></div>
+    <div class="h" style="--c:var(--bxs)">Semana 3<small>Baixo Sul · litoral</small></div>
+    <div class="h" style="--c:var(--vjq)">Semana 4<small>Vale do Jiquiriçá</small></div>
+    <div class="rh">Terça</div><div>Presidente Tancredo Neves e Teolândia</div><div>Santo Antônio de Jesus (dia fixo)</div><div>Valença</div><div>Vale úmido: Mutuípe, Laje ou Jiquiriçá</div>
+    <div class="rh">Quinta</div><div>Gandu, Wenceslau Guimarães ou Piraí do Norte</div><div>Cruz das Almas (dia fixo)</div><div>Ituberá, Nilo Peçanha ou Taperoá, alternando; Cairu a cada dois meses</div><div>Centro: Santa Inês, Ubaíra ou Brejões</div>
+    <div class="rh">Rodízio</div><div class="fx">Alternar Gandu, Wenceslau e Piraí mês a mês</div><div class="fx">No lugar de uma das quintas, alternar Cachoeira e São Félix, Maragogipe, Santo Amaro e Nazaré</div><div class="fx">Igrapiúna entra junto com Ituberá</div><div class="fx">A cada três meses, a rota do semiárido: Maracás, Planaltino, Itatim e Milagres</div>
+    <div class="rh">Foco</div><div>Crédito rural e reativação de clientes</div><div>Escritura, inventário e partilha</div><div>Certificação no Incra e imóveis do litoral</div><div>Abrir mercado, só com atendimentos agendados</div>
+  </div>
+  <p class="note"><b>Municípios menores</b> (Aratuípe, Lafaiete Coutinho, Nova Itarana e outros) entram na rota quando houver pelo menos cinco atendimentos agendados pelo WhatsApp.</p>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+<!-- 18 · Agenda semanal -->
+<section class="slide">
+  <div class="sh" style="--c:var(--ges)"><i></i><b>Rotina</b><span>/</span>Agenda semanal</div>
+  <h2>Agenda comercial semanal</h2>
+  <p class="lead">De segunda a sexta-feira, com dois dias de atendimento em sindicato.</p>
+  <div class="ag">
+    <div class="h"></div><div class="h">Segunda</div><div class="h">Terça</div><div class="h">Quarta</div><div class="h">Quinta</div><div class="h">Sexta</div>
+    <div class="rh" style="--c:var(--ig)">Instagram</div><div>Publicação educativa</div><div>Stories do atendimento no sindicato</div><div>Publicação de prova social</div><div>Stories de campo e bastidores</div><div>Publicação da agenda da semana seguinte, em parceria com o sindicato</div>
+    <div class="rh" style="--c:var(--wa)">WhatsApp</div><div>Revisão das etiquetas, com prioridade para propostas em aberto</div><div>Cadastro e etiquetagem dos produtores atendidos</div><div>Mensagem a todos os atendidos na terça</div><div>Retornos de 3º e 7º dia</div><div>Mensagem aos atendidos na quinta e lista de transmissão com a agenda</div>
+    <div class="rh" style="--c:var(--sind)">Sindicatos</div><div>Confirmação das visitas da semana</div><div class="sd">Atendimento em sindicato</div><div class="x"></div><div class="sd">Atendimento em sindicato ou visitas técnicas</div><div>Divulgação da próxima visita no grupo dos associados</div>
+    <div class="rh" style="--c:var(--ind)">Indicação e prospecção</div><div>Reativação de clientes antigos (20 contatos)</div><div>Entrega de cartões de indicação aos atendidos</div><div>Visita a um parceiro: banco, cartório ou loja</div><div>Reativação de clientes antigos (20 contatos)</div><div>Pedido de indicação a clientes com serviço entregue</div>
+    <div class="rh" style="--c:var(--ges)">Gestão</div><div>Reunião de 15 minutos com as prioridades da semana</div><div class="x"></div><div class="x"></div><div class="x"></div><div>Registro dos números: contatos, propostas, contratos e origem</div>
+  </div>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+<!-- 14 · Estimativa -->
+<section class="slide">
+  <div class="sh" style="--c:var(--ges)"><i></i><b>Metas</b><span>/</span>Estimativa por canal</div>
+  <h2>Estimativa de contratos e receita por canal</h2>
+  <p class="lead">Os valores iniciais são ilustrativos. Substitua pelos números reais da equipe para definir as metas.</p>
+  <div class="calc">
+    <div>
+      <div class="tbl ct">
+        <div class="tr th"><div>Canal</div><div>Contatos por mês</div><div>Fechamento</div><div style="text-align:right">Contratos</div></div>
+        <div class="tr" style="--c:var(--ig)"><div>Instagram</div><div class="rg"><input type="range" id="r0" min="0" max="200" value="40"><output id="o0"></output></div><div><label class="pc"><input id="p0" value="15" inputmode="decimal">%</label></div><div class="k" id="k0"></div></div>
+        <div class="tr" style="--c:var(--sind)"><div>Sindicatos</div><div class="rg"><input type="range" id="r1" min="0" max="400" value="90"><output id="o1"></output></div><div><label class="pc"><input id="p1" value="25" inputmode="decimal">%</label></div><div class="k" id="k1"></div></div>
+        <div class="tr" style="--c:var(--ind)"><div>Indicações</div><div class="rg"><input type="range" id="r2" min="0" max="100" value="15"><output id="o2"></output></div><div><label class="pc"><input id="p2" value="45" inputmode="decimal">%</label></div><div class="k" id="k2"></div></div>
+        <div class="tr" style="--c:var(--ges)"><div>Base e parceiros</div><div class="rg"><input type="range" id="r3" min="0" max="300" value="60"><output id="o3"></output></div><div><label class="pc"><input id="p3" value="8" inputmode="decimal">%</label></div><div class="k" id="k3"></div></div>
+      </div>
+      <div class="tk">Valor médio por contrato <label>R$ <input type="number" id="tk" value="1500" min="0" step="50"></label></div>
+    </div>
+    <div class="res">
+      <div class="kp">
+        <div><small>Contratos por mês</small><b id="tot"></b></div>
+        <div class="big"><small>Receita mensal</small><b id="rm"></b></div>
+        <div style="grid-column:span 2"><small>Receita anual estimada</small><b id="ra"></b></div>
+      </div>
+      <div class="bars"><small>Participação nos contratos</small><div id="bars"></div></div>
+      <p class="nt" id="nt"></p>
+    </div>
+  </div>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+<!-- 15 · Próximos passos -->
+<section class="slide">
+  <div class="sh"><i></i><b>Implantação</b><span>/</span>Próximos 30 dias</div>
+  <h2>Próximos passos</h2>
+  <p class="lead">Preencha os responsáveis. As informações ficam salvas neste navegador.</p>
+  <div class="tbl ns">
+    <div class="tr th"><div>Nº</div><div>Ação</div><div>Canal</div><div>Prazo</div><div>Responsável</div></div>
+    <div class="tr"><div>01</div><div>Atualizar bio, link do WhatsApp, publicações fixadas e destaques</div><div><span class="cn" style="--c:var(--ig)">Instagram</span></div><div>Semana 1</div><div><input class="resp" placeholder="Nome"></div></div>
+    <div class="tr"><div>02</div><div>Configurar o WhatsApp Business: etiquetas, saudação automática e respostas rápidas</div><div><span class="cn" style="--c:var(--wa)">WhatsApp</span></div><div>Semana 1</div><div><input class="resp" placeholder="Nome"></div></div>
+    <div class="tr"><div>03</div><div>Definir o calendário mensal de visitas aos sindicatos e iniciar a divulgação</div><div><span class="cn" style="--c:var(--sind)">Sindicatos</span></div><div>Semana 1</div><div><input class="resp" placeholder="Nome"></div></div>
+    <div class="tr"><div>04</div><div>Validar as rotas por região com a equipe de campo e criar as etiquetas REC, BXS e VJQ</div><div><span class="cn" style="--c:var(--ges)">Regiões</span></div><div>Semana 1</div><div><input class="resp" placeholder="Nome"></div></div>
+    <div class="tr"><div>05</div><div>Definir a recompensa do programa de indicação e imprimir os cartões</div><div><span class="cn" style="--c:var(--ind)">Indicação</span></div><div>Semana 2</div><div><input class="resp" placeholder="Nome"></div></div>
+    <div class="tr"><div>06</div><div>Iniciar a reativação da base de clientes, começando pelo Baixo Sul</div><div><span class="cn" style="--c:var(--ind)">Indicação</span></div><div>Semana 2</div><div><input class="resp" placeholder="Nome"></div></div>
+    <div class="tr"><div>07</div><div>Visitar parceiros: bancos no Baixo Sul, cartórios no Recôncavo, ATER no Vale do Jiquiriçá</div><div><span class="cn" style="--c:var(--ind)">Prospecção</span></div><div>Semanas 2 a 4</div><div><input class="resp" placeholder="Nome"></div></div>
+    <div class="tr"><div>08</div><div>Implantar o registro semanal de números, toda sexta-feira</div><div><span class="cn" style="--c:var(--ges)">Gestão</span></div><div>Semana 2</div><div><input class="resp" placeholder="Nome"></div></div>
+  </div>
+  <div class="sf"><span>Consuater Escriturar | Plano comercial</span><span class="pg"></span></div>
+</section>
+
+</div></div>
+
+<nav id="nav">
+  <button id="prev" aria-label="Anterior"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 2L4 7l5 5"/></svg></button>
+  <span id="count"></span>
+  <button id="next" aria-label="Próximo"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 2l5 5-5 5"/></svg></button>
+  <button id="fs" aria-label="Tela cheia" title="Tela cheia (F)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg></button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+
+/* escala */
+const stage=$('stage');
+function fit(){stage.style.transform='scale('+Math.min(innerWidth/1280,innerHeight/720)+')'}
+addEventListener('resize',fit);fit();
+
+/* regiões: conteúdo dos slides regionais */
+const CH={Instagram:'var(--ig)',WhatsApp:'var(--wa)',Sindicatos:'var(--sind)',Parceiros:'var(--ind)'};
+const REG=[
+{rotas:[['Polo Santo Antônio de Jesus','Santo Antônio de Jesus, Varzedo, Dom Macedo Costa, Conceição do Almeida, São Felipe, Muniz Ferreira'],['Polo Cruz das Almas','Cruz das Almas, Sapeaçu, Governador Mangabeira, Muritiba, Castro Alves'],['Rota Cachoeira e baía','Cachoeira, São Félix, Maragogipe, Santo Amaro'],['Rota Nazaré','Nazaré, Salinas da Margarida']],
+ kp:[['Economia','Mandioca, citros, fumo e hortaliças; cana em Santo Amaro; pesca e mariscagem na baía'],['Entrada','Escritura de lote, chácara e terra de herança'],['Frequência','1 semana por mês']],
+ dem:[['Lotes e chácaras sem escritura','Escritura, plantas e memoriais, regularização fundiária','Imóvel escriturado vale mais, pode ser vendido com segurança e financiado.'],['Terra de herança sem partilha','Plantas e memoriais para inventário e partilha, assessoria','Divide a terra entre os herdeiros com a medida certa e evita conflito na família.'],['Agricultura familiar','CAR/CEFIR, CCIR, ITR e projetos de custeio','Cadastros em dia para acessar o Pronaf e evitar multas.']],
+ acts:[['Instagram','Impulsionar só nas cidades-polo, na semana da visita. Pautas sobre lote urbano, terra de herança e financiamento da casa própria.'],['WhatsApp','Listas de transmissão por polo. Nova resposta rápida /inventario com os documentos para partilha.'],['Sindicatos','Dia fixo em Santo Antônio de Jesus e em Cruz das Almas, onde o fluxo é maior. Nas demais cidades, atendimento combinado com o sindicato, em rodízio.'],['Parceiros','Cartórios e advogados (inventário, usucapião, compra e venda) e corretores de imóveis.']],
+ cal:[['Jan e fev','Retomada do ano: campanha “Comece o ano com a escritura”.'],['Junho','O São João reúne as famílias. Campanha sobre terra de herança nas semanas anteriores.'],['Julho','Lançamento do Plano Safra: mutirão de cadastros para a agricultura familiar.'],['Ago e set','Prazo da declaração do ITR.'],['Nov e dez','13º salário: oferta com entrada e parcelamento da escritura.']],
+ wa:`Atendimento Consuater em [Santo Antônio de Jesus]
+
+Lote, chácara ou terra da família sem escritura? Estaremos em [local] no dia [data], das [hora] às [hora].
+
+Fazemos escritura, plantas e memoriais para inventário e partilha, CAR, CCIR e ITR. Leve RG, CPF e os documentos que tiver do imóvel.`,
+ ig:`Pauta: “Terra da família sem inventário: por onde começar”
+
+Carrossel em 4 passos: reunir documentos, medir a área, fazer planta e memorial, levar ao cartório.
+
+Chamada: Comente HERANÇA para receber a lista de documentos.`},
+{rotas:[['Base','Presidente Tancredo Neves, Teolândia, Wenceslau Guimarães, Gandu, Piraí do Norte'],['Litoral','Valença, Taperoá, Nilo Peçanha, Ituberá, Igrapiúna'],['Ilhas','Cairu (Morro de São Paulo e Boipeba)'],['Divisas','Jaguaripe, Aratuípe']],
+ kp:[['Economia','Cacau, cravo-da-índia, guaraná, seringueira, banana, mandioca e piaçava; turismo no litoral'],['Entrada','Cadastros rurais e projetos de crédito rural'],['Frequência','2 semanas por mês']],
+ dem:[['Crédito rural','Projetos de custeio e investimento, CAR/CEFIR, CCIR, ITR','Chegar ao banco com a documentação completa e o projeto pronto.'],['Propriedades médias','Certificação no Incra, georreferenciamento, imagens com drone','Exigida para vender, desmembrar ou financiar a área.'],['Litoral e ilhas','Plantas e memoriais, avaliação mercadológica, laudos, licenciamento ambiental','Pousadas e terrenos valorizados precisam de documentação e licença em ordem.']],
+ acts:[['Instagram','Prova social com clientes de Presidente Tancredo Neves, Gandu e Valença. Vídeos de campo com drone em lavouras de cacau e cravo.'],['WhatsApp','Começar por aqui a reativação da base de clientes. Retornos no 3º e no 7º dia lembrando o prazo do banco.'],['Sindicatos','Duas semanas por mês, com calendário fixo. Palestra sobre crédito rural em parceria com a Casa Familiar Rural de Presidente Tancredo Neves.'],['Parceiros','Gerentes do Banco do Nordeste, Banco do Brasil e Caixa; cooperativas e lojas agropecuárias de Gandu e Valença; imobiliárias e pousadas em Valença e Cairu.']],
+ cal:[['Abr a jun','Preparação do custeio: documentos em dia antes do Plano Safra.'],['Julho','Lançamento do Plano Safra: mutirão de projetos de crédito.'],['Ago e set','Prazo da declaração do ITR.'],['Out a mar','Safra principal do cacau: produtor com renda, bom momento para certificação e escritura com entrada.'],['Mar a jun','Baixa temporada no litoral: abordar donos de pousadas e terrenos em Cairu e Valença.']],
+ wa:`Produtor do Baixo Sul, a documentação para o custeio da próxima safra já está em dia?
+
+Sem CAR, CCIR e ITR regularizados, o banco não libera o crédito. A Consuater cuida dos cadastros e do projeto de custeio ou investimento.
+
+Atendimento no sindicato de [município] no dia [data]. Ou fale com a gente por aqui.`,
+ ig:`Pauta: “Cacau, cravo ou guaraná: o que o banco pede para liberar o custeio”
+
+Vídeo curto gravado na lavoura de um cliente, com autorização.
+
+Chamada: Comente CRÉDITO para receber a lista de documentos.`},
+{rotas:[['Vale úmido','Mutuípe, Jiquiriçá, Laje, Ubaíra, São Miguel das Matas, Elísio Medrado'],['Centro','Santa Inês, Brejões, Jitaúna, Nova Itarana'],['Semiárido','Maracás, Planaltino, Lafaiete Coutinho, Itatim, Milagres']],
+ kp:[['Economia','Cacau, banana e agricultura familiar no vale; pecuária e lavouras de sequeiro no semiárido'],['Entrada','Diagnóstico da documentação e cadastros rurais'],['Frequência','1 semana por mês, em rodízio de três rotas']],
+ dem:[['Agricultura familiar','CAR/CEFIR, CCIR, ITR e projetos de custeio','Cadastros em dia para acessar o Pronaf e os programas do governo.'],['Pecuária e áreas maiores','Certificação no Incra, georreferenciamento, imagens com drone, avaliação','Base para financiar, vender ou arrendar a área com segurança.'],['Investimento e água','Projetos de investimento, licenciamento ambiental','Irrigação, poço, energia solar e estrutura exigem projeto e licença.']],
+ acts:[['Instagram','Mostrar trabalhos já feitos na região. Impulsionar só nos municípios da rota, na semana anterior. Collab com sindicatos e rádios locais.'],['WhatsApp','Agendar os atendimentos antes da viagem e conferir documentos por foto. A rota só sai com pelo menos [8] atendimentos marcados.'],['Sindicatos','Uma semana por mês, alternando vale úmido, centro e semiárido. Estar na feira livre do município no dia da visita.'],['Parceiros','Técnicos de ATER, secretarias municipais de agricultura, associações comunitárias, agentes do Agroamigo (Banco do Nordeste) e rádios comunitárias.']],
+ cal:[['Antes da rota','Divulgação com 7 dias de antecedência: rádio, grupo do sindicato e Instagram impulsionado.'],['Junho','As festas juninas trazem de volta quem mora fora: campanha sobre terra da família.'],['Julho','Lançamento do Plano Safra: mutirão de cadastros e projetos.'],['Ago e set','Prazo da declaração do ITR.'],['Fim do ano','Balanço da região: manter as rotas com retorno e propor parceria aos sindicatos com mais contatos.']],
+ wa:`Atendimento Consuater em [Mutuípe]
+
+A equipe estará no sindicato de [município] no dia [data], das [hora] às [hora]. Para garantir o seu horário, responda com seu nome e o serviço de interesse.
+
+Escritura, CAR, CCIR, ITR, certificação no Incra e projetos de crédito rural.`,
+ ig:`Pauta: “Estaremos no Vale do Jiquiriçá: agende seu atendimento”
+
+Publicação em collab com o sindicato, na semana anterior à rota.
+
+Chamada: Comente AGENDA e enviamos os horários disponíveis.`}
+];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.querySelectorAll('[data-reg]').forEach(el=>{
+  const r=REG[+el.dataset.reg],t='reg'+el.dataset.reg;
+  el.innerHTML=
+   '<div class="rgl"><div class="lbl">Rotas de atendimento</div><div class="rts">'+r.rotas.map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>'+
+   '<dl class="rkp">'+r.kp.map(x=>'<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>').join('')+'</dl></div>'+
+   '<div class="rgr"><div class="tabs" data-tabs="'+t+'"><button class="on">Demandas</button><button>Ações por canal</button><button>Calendário</button><button>Mensagens prontas</button></div>'+
+   '<div class="pane dm on" data-pane="'+t+'">'+r.dem.map((x,i)=>'<div class="card"><span class="num" style="color:var(--c)">'+pad2(i+1)+'</span><h4>'+x[0]+'</h4><p class="sv">'+x[1]+'</p><p>'+x[2]+'</p></div>').join('')+'</div>'+
+   '<div class="pane ac" data-pane="'+t+'">'+r.acts.map(x=>'<div><b style="--k:'+CH[x[0]]+'">'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>'+
+   '<div class="pane cl" data-pane="'+t+'">'+r.cal.map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>'+
+   '<div class="pane ms" data-pane="'+t+'"><div class="mb"><div class="lbl">Lista de transmissão (WhatsApp)</div><div class="bubble">'+esc(r.wa)+'</div><button class="btn" data-cp="wa">Copiar texto</button></div>'+
+   '<div class="mb"><div class="lbl">Pauta para o Instagram</div><div class="bubble ig2">'+esc(r.ig)+'</div><button class="btn" data-cp="ig">Copiar pauta</button></div></div></div>';
+  el.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copy(r[b.dataset.cp],b));
+});
+function pad2(n){return String(n).padStart(2,'0')}
+
+/* navegação */
+const slides=[...document.querySelectorAll('.slide')],N=slides.length;
+const pad=n=>String(n).padStart(2,'0');
+slides.forEach((s,i)=>{const p=s.querySelector('.pg');if(p)p.textContent=pad(i+1)+' / '+pad(N)});
+let cur=0;
+function go(n){
+  n=Math.max(0,Math.min(N-1,n));
+  slides.forEach((s,i)=>s.classList.toggle('active',i===n));
+  cur=n;$('count').textContent=(n+1)+' / '+N;
+  $('prog').style.width=((n+1)/N*100)+'%';
+  history.replaceState(null,'','#'+(n+1));
+}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+function toggleFS(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}
+$('fs').onclick=toggleFS;
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1);
+  else if(e.key==='f'||e.key==='F')toggleFS();
+});
+let tx=null;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)go(cur+(d<0?1:-1));tx=null});
+
+/* barra de navegação some quando o mouse fica parado */
+const nav=$('nav');let navT;
+function showNav(){nav.classList.remove('hide');clearTimeout(navT);navT=setTimeout(()=>nav.classList.add('hide'),2500)}
+addEventListener('mousemove',showNav);addEventListener('touchstart',showNav,{passive:true});
+nav.addEventListener('mouseenter',()=>clearTimeout(navT));nav.addEventListener('mouseleave',showNav);
+showNav();
+
+/* utilitários */
+function copy(text,btn){
+  btn.dataset.l=btn.dataset.l||btn.textContent;
+  const done=()=>{btn.textContent='Copiado';setTimeout(()=>btn.textContent=btn.dataset.l,1400)};
+  const fallback=()=>{const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(done,fallback);else fallback();
+}
+function picker(list,fn){const bs=[...list.children];bs.forEach((b,i)=>b.onclick=()=>{bs.forEach((x,j)=>x.classList.toggle('on',j===i));fn(i)});fn(0)}
+document.querySelectorAll('[data-tabs]').forEach(t=>{
+  const panes=document.querySelectorAll('[data-pane="'+t.dataset.tabs+'"]'),bs=[...t.children];
+  bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(x=>x.classList.toggle('on',x===b));panes.forEach((p,j)=>p.classList.toggle('on',j===i))});
+});
+
+/* perfil */
+const BIO='Escritura e regularização de terras\nCAR · CCIR · ITR · Incra · Crédito rural\nRecôncavo, Baixo Sul e Vale do Jiquiriçá\nAtendemos nos sindicatos rurais';
+const LINK='https://wa.me/5573981830662?text='+encodeURIComponent('Olá, vim pelo Instagram e gostaria de um orçamento.');
+$('bioP').textContent=BIO;
+$('bioCount').textContent=[...BIO].length+' de 150 caracteres';
+$('cpBio').onclick=e=>copy(BIO,e.currentTarget);
+$('cpLink').onclick=e=>copy(LINK,e.currentTarget);
+
+/* funil */
+const FUN=[
+  ['Novo contato',['Configurar a mensagem de saudação automática do WhatsApp Business.','Responder em até 1 hora, em horário comercial.','Identificar município, serviço de interesse e objetivo do cliente.','Registrar a origem do contato: Instagram, sindicato, indicação ou parceiro.']],
+  ['Proposta enviada',['Enviar valor, prazo e condições de pagamento em uma única mensagem.','Fazer retorno no 3º e no 7º dia, caso não haja resposta.','Diante de objeção de preço, apresentar parcelamento ou execução por etapas.','Mensagens de áudio curtas costumam funcionar bem com o público rural.']],
+  ['Aguardando documentos',['Enviar a lista de documentos necessários, com exemplos.','Oferecer a conferência dos documentos por foto.','Aceitar a entrega no próximo atendimento no sindicato.','Enviar lembrete a cada cinco dias.']],
+  ['Contratado',['Informar as etapas do serviço e os prazos previstos.','Atualizar o cliente a cada etapa concluída.','Na entrega, solicitar a avaliação no Google e entregar os cartões de indicação.','Pedir autorização para foto e depoimento.']],
+  ['Não contratou',['Registrar o motivo: preço, momento ou concorrência.','Incluir o contato na lista de transmissão do município.','Fazer novo contato após 30 e 90 dias, ou na abertura do Plano Safra.']]
+];
+picker($('funil'),i=>{$('funT').textContent='Ações na etapa: '+FUN[i][0];$('funL').innerHTML=FUN[i][1].map(x=>'<li>'+x+'</li>').join('')});
+
+/* mensagens */
+const MSG=[
+  {w:'resposta a um novo contato vindo do Instagram, do site ou de indicação.',t:`Olá, [nome]. Agradecemos o seu contato com a Consuater.
+
+Para orientar da melhor forma, precisamos de algumas informações:
+1. Município onde fica o imóvel
+2. Serviço de interesse: escritura, CAR/CCIR/ITR, crédito rural ou medição
+3. Documentos que você já possui (recibo, escritura antiga, formal de partilha)
+
+Com essas informações, retornamos com os próximos passos.`},
+  {w:'após o primeiro atendimento, com valor, prazo e condições.',t:`[Nome], segue a proposta para [serviço] do imóvel em [município]:
+
+Escopo: [medição, planta, memorial descritivo e acompanhamento do processo]
+Investimento: R$ [valor], com entrada de R$ [valor] e saldo em [número] parcelas
+Prazo estimado: [prazo]
+
+Estando de acordo, podemos agendar a medição para [data].`},
+  {w:'três dias após o envio da proposta, sem resposta do cliente.',t:`Bom dia, [nome]. Conseguiu analisar a proposta que enviamos? Se houver alguma dúvida sobre valores, prazos ou documentos, estou à disposição para explicar.`},
+  {w:'sete dias após o envio da proposta. Relacionar com o prazo do cliente.',t:`Boa tarde, [nome]. Para [objetivo do cliente, por exemplo, o custeio da próxima safra], a documentação precisa estar regularizada antes do pedido ao banco. Temos disponibilidade para a medição em [data]. Podemos reservar essa data?`},
+  {w:'na conclusão do serviço.',t:`[Nome], a documentação do seu imóvel foi concluída. Agradecemos a confiança na Consuater.
+
+Se puder, avalie o nosso atendimento no Google. Leva cerca de um minuto e ajuda outros produtores a conhecer o nosso trabalho:
+[link de avaliação]`},
+  {w:'cerca de 30 dias após a entrega do serviço.',t:`[Nome], está tudo certo com a documentação do imóvel?
+
+Se algum parente ou vizinho precisar regularizar a terra ou organizar documentos para o crédito rural, teremos prazer em atender. Pelo nosso programa de indicação, você e a pessoa indicada recebem [benefício] quando o serviço for contratado.`},
+  {w:'clientes atendidos em anos anteriores.',t:`Olá, [nome]. Aqui é [seu nome], da Consuater. Realizamos o serviço de [serviço] no seu imóvel em [ano].
+
+Estamos verificando a situação do CAR e do ITR dos nossos clientes, que precisam estar em dia para evitar multas e garantir o acesso ao crédito rural. Podemos verificar a sua?`},
+  {w:'lista de transmissão do município, um ou dois dias antes da visita ao sindicato.',t:`Atendimento Consuater no sindicato de [município]
+
+Data: [dia da semana], [data], das [hora] às [hora]
+Serviços: escritura e regularização de imóveis, CAR, CCIR, ITR, certificação no Incra e projetos de crédito rural
+
+Leve RG, CPF e os documentos que tiver do imóvel. Atendimento facilitado para associados.`}
+];
+let mi=0;
+picker($('msgs'),i=>{mi=i;$('msgW').textContent=MSG[i].w;$('msgT').textContent=MSG[i].t});
+$('cpMsg').onclick=e=>copy(MSG[mi].t,e.currentTarget);
+
+/* roteiro */
+const ROT=[
+  ['“Bom dia, [nome]. Sou [seu nome], da Consuater. Atendemos aqui no sindicato todos os meses. De qual comunidade você é?”',['Chamar o produtor pelo nome.','Apresentar a empresa e a parceria com o sindicato.','Quando houver, citar clientes atendidos na mesma comunidade.']],
+  ['“O que você precisa resolver: crédito, venda, inventário ou a regularização do imóvel? E para quando?”',['Ouvir antes de apresentar os serviços.','Identificar o prazo do cliente.','Registrar o objetivo na ficha de atendimento.']],
+  ['“Vamos ver os documentos que você trouxe. Para o crédito, ainda faltam o CCIR e a planta do imóvel.”',['Conferir os documentos durante o atendimento.','Explicar o que falta e por que é necessário.','Mostrar as consequências de não regularizar.']],
+  ['“Fazemos a medição, a planta e o memorial descritivo, e acompanhamos todo o processo. O investimento é de R$ [valor], com opção de parcelamento.”',['Apresentar o processo em etapas.','Informar valor, prazo e condições de pagamento com clareza.','Mostrar um caso semelhante já concluído.']],
+  ['“Podemos agendar a medição para [data]? Com a entrada hoje, a data fica reservada.”',['Propor uma data concreta.','Sem fechamento, combinar o retorno pelo WhatsApp.','Registrar nome, telefone, município e serviço de todos os atendidos.']]
+];
+picker($('rot'),i=>{$('rotS').textContent=ROT[i][0];$('rotL').innerHTML=ROT[i][1].map(x=>'<li>'+x+'</li>').join('')});
+
+/* prospecção */
+const PRO=[
+  {w:'Clientes que já conhecem o trabalho da empresa. Podem precisar de novos serviços, como CAR, ITR e CCIR, e conhecem parentes e vizinhos com imóveis irregulares.',t:`Olá, [nome]. Aqui é [seu nome], da Consuater. Realizamos o serviço de [serviço] no seu imóvel em [ano]. Estamos verificando a situação do CAR e do ITR dos nossos clientes. Podemos verificar a sua? Se alguém da família precisar regularizar um imóvel, também podemos ajudar.`,f:'20 contatos por dia, duas vezes por semana.'},
+  {w:'O gerente recebe com frequência produtores que não conseguem crédito por falta de documentação.',t:`Bom dia. Sou [seu nome], da Consuater, de Presidente Tancredo Neves. Quando um produtor chega à agência sem CAR, sem CCIR ou com o imóvel irregular, nós cuidamos da documentação e ele retorna apto ao crédito. Posso deixar o nosso material com você?`,f:'Uma visita por semana, alternando os municípios.'},
+  {w:'Inventários, compra e venda e usucapião exigem medição, planta e memorial descritivo, que são serviços da Consuater.',t:`Realizamos a parte técnica dos processos de regularização: medição, georreferenciamento, planta e memorial descritivo. Quando houver demanda, atendemos com agilidade e mantemos o escritório informado sobre cada etapa.`,f:'Visita inicial e contato mensal.'},
+  {w:'O produtor frequenta a loja com regularidade. Material no balcão e um dia de atendimento no local geram contatos qualificados.',t:`Os clientes da loja são o mesmo público que atendemos. Podemos deixar um expositor com cartões no balcão? Também podemos organizar um dia de atendimento aqui, o que traz movimento para a loja.`,f:'Visita inicial e reposição mensal do material.'},
+  {w:'Técnicos de assistência técnica (ATER), cooperativas e associações acompanham os produtores no campo e sabem quem tem pendências no imóvel.',t:`Vocês acompanham os produtores no campo e conhecem quem precisa regularizar o imóvel. A Consuater cuida da documentação, e o produtor fica apto a acessar crédito e programas públicos. Podemos trabalhar em parceria?`,f:'Reunião inicial e contato a cada dois meses.'},
+  {w:'No interior, a rádio local e as feiras alcançam produtores que não usam redes sociais.',t:`Produtor rural: seu imóvel ainda não tem escritura? Precisa regularizar o CAR ou buscar crédito? A Consuater atende no sindicato de [município] no dia [data], das [hora] às [hora]. Leve seus documentos.`,f:'Antes de cada atendimento em sindicato e nas feiras do calendário regional.'}
+];
+let pi=0;
+picker($('pros'),i=>{pi=i;$('prW').textContent=PRO[i].w;$('prT').textContent=PRO[i].t;$('prF').textContent=PRO[i].f});
+$('cpPr').onclick=e=>copy(PRO[pi].t,e.currentTarget);
+
+/* estimativa */
+const CN=['Instagram','Sindicatos','Indicações','Base e parceiros'];
+const n1=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const pct=i=>Math.max(0,Math.min(100,parseFloat(String($('p'+i).value).replace(',','.'))||0));
+function calc(){
+  const tk=Math.max(0,+$('tk').value||0),k=[];let tot=0;
+  for(let i=0;i<4;i++){const c=+$('r'+i).value;$('o'+i).textContent=c;k[i]=c*pct(i)/100;$('k'+i).textContent=n1(k[i]);tot+=k[i]}
+  $('tot').textContent=n1(tot);$('rm').textContent=brl(tot*tk);$('ra').textContent=brl(tot*tk*12);
+  $('bars').innerHTML=k.map((v,i)=>'<div class="br"><span>'+CN[i]+'</span><div class="tb"><i style="width:'+(tot?v/tot*100:0)+'%"></i></div><span>'+(tot?Math.round(v/tot*100):0)+'%</span></div>').join('');
+  $('nt').textContent='Com a taxa informada, cada 5 indicações adicionais por mês representam cerca de '+brl(5*pct(2)/100*tk)+' em receita mensal.';
+}
+['r0','r1','r2','r3','p0','p1','p2','p3','tk'].forEach(id=>$(id).addEventListener('input',calc));calc();
+
+/* responsáveis */
+const RK='consuater-proximos-passos';
+const resp=[...document.querySelectorAll('.resp')];
+let rs=[];try{rs=JSON.parse(localStorage.getItem(RK)||'[]')}catch(e){}
+resp.forEach((el,i)=>{el.value=rs[i]||'';el.addEventListener('input',()=>{try{localStorage.setItem(RK,JSON.stringify(resp.map(r=>r.value)))}catch(e){}})});
+
+go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+</script>
+</body>
+</html>
